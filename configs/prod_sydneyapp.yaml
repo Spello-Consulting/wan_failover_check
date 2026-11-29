@@ -36,6 +36,6 @@ Email:
 
 HeartbeatMonitor:
   Enable: True
-  WebsiteURL: https://uptime.betterstack.com/api/v1/heartbeat/6G7igh5hSYPSucNUDLV6mZYi
+  WebsiteURL: https://sydneyapp.desmana-eagle.ts.net:8444/ping/dxtpntnko7fudiehq7rjug/sydney-nbn
   HeartbeatTimeout: 5
   Frequency: 30

@@ -35,7 +35,7 @@ Email:
   SubjectPrefix: "[Dev wan-failover-check]: "
 
 HeartbeatMonitor:
-  Enable: True
-  WebsiteURL: https://incidents.betterstack.com/api/v1/heartbeat/zcsNtnEQHRDNWJENvcZc94fx
+  Enable: False
+  WebsiteURL: https://sydneyapp.desmana-eagle.ts.net:8444/ping/dxtpntnko7fudiehq7rjug/development-testing
   HeartbeatTimeout: 5
   Frequency: 30
