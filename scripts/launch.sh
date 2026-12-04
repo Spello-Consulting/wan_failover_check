@@ -3,7 +3,7 @@
 # Managed by pyutil — do not edit this copy.
 # Source of truth: pyutil/launch.sh — edit there, then run pyutil/distribute.sh.
 # Updates refuse to overwrite local edits unless --force is used.
-# pyutil-source-sha256: 6f8b2f34f5e7ca21a1850d08b97a012dd06e94762df1c784cc6606655f6e7564
+# pyutil-source-sha256: a73165caf78607afeb47eed04505dc28f84c0f03806df34879cfefb03ac31441
 # <<<<< pyutil-managed <<<<<
 : '=======================================================
 Application Launcher
@@ -20,15 +20,19 @@ Requires Python and UV to be installed
            on the second pass, so the 1Password service-account token is not inherited by
            uv sync or the application process. Only the materialised op:// secrets remain.
 2/10/2026: Add --help usage output and --launch <module> to override launch_path from pyproject.toml.
+4/12/2026: --help/-h prints the launcher usage, then continues to launch the app with the flag
+           passed through, so the app can print its own usage too (#24).
 =========================================================='
 
 # set -euo pipefail
 
 PYPROJECT="pyproject.toml"
 
-# --help may appear anywhere; print usage and exit before any side effects (cd, op, uv sync).
+# --help may appear anywhere. Print the launcher's usage, then carry on launching:
+# the flag stays in "$@" and is passed through to the app so it can print its own
+# usage. Skipped on the `op run` re-exec pass so the usage is only shown once.
 for arg in "$@"; do
-  if [ "$arg" = "--help" ] || [ "$arg" = "-h" ]; then
+  if [ -z "${_LAUNCH_OP_INJECTED:-}" ] && { [ "$arg" = "--help" ] || [ "$arg" = "-h" ]; }; then
     cat <<EOF
 Usage: $(basename "${BASH_SOURCE[0]}") [options]
 
@@ -36,11 +40,13 @@ Options:
   --homedir <dir>     Directory containing $PYPROJECT (default: this script's directory, or its parent).
   --launch <module>   Python module/script to run, overriding launch_path from $PYPROJECT.
   --config <path>     Config file path, forwarded to the app (also settable via APP_CONFIG).
-  --help, -h           Show this help message and exit.
+  --help, -h          Show this help message, then launch the app with --help/-h
+                      passed through so it shows its own usage.
 
 Any other options are passed through unchanged to the launched application.
+
 EOF
-    exit 0
+    break
   fi
 done
 
